@@ -59,15 +59,27 @@ class ScriptedInstaller extends ScriptedInstallBase
             . " (profile_id, page_key) VALUES (1, 'toolsJnsFloorum')");
         // Sidebox layout entry (off by default; placement setting +
         // Layout Boxes Controller both control it).
-        $chk = $db->Execute("SELECT layout_id FROM " . DB_PREFIX
-            . "layout_boxes WHERE layout_box_name = 'zenx_floorum_sidebox.php' LIMIT 1");
-        if ($chk->EOF) {
-            $tpl = $db->Execute("SELECT layout_template FROM " . DB_PREFIX . "layout_boxes LIMIT 1");
-            $template = $tpl->EOF ? 'template_default' : $tpl->fields['layout_template'];
-            $db->Execute("INSERT INTO " . DB_PREFIX . "layout_boxes"
-                . " (layout_template, layout_box_name, layout_box_status, layout_box_location,"
-                . " layout_box_sort_order, layout_box_sort_order_single, layout_box_status_single)"
-                . " VALUES ('" . zen_db_input($template) . "', 'zenx_floorum_sidebox.php', 0, 0, 92, 92, 0)");
+        // One entry per template that has layout boxes, so the sidebox
+        // shows in Layout Boxes Controller whichever template is active.
+        $templates = $db->Execute("SELECT DISTINCT layout_template FROM " . DB_PREFIX . "layout_boxes");
+        $seen = [];
+        while (!$templates->EOF) {
+            $seen[] = $templates->fields['layout_template'];
+            $templates->MoveNext();
+        }
+        if ($seen === []) {
+            $seen = ['template_default'];
+        }
+        foreach ($seen as $template) {
+            $chk = $db->Execute("SELECT layout_id FROM " . DB_PREFIX
+                . "layout_boxes WHERE layout_box_name = 'zenx_floorum_sidebox.php'"
+                . " AND layout_template = '" . zen_db_input($template) . "' LIMIT 1");
+            if ($chk->EOF) {
+                $db->Execute("INSERT INTO " . DB_PREFIX . "layout_boxes"
+                    . " (layout_template, layout_box_name, layout_box_status, layout_box_location,"
+                    . " layout_box_sort_order, layout_box_sort_order_single, layout_box_status_single)"
+                    . " VALUES ('" . zen_db_input($template) . "', 'zenx_floorum_sidebox.php', 0, 0, 92, 92, 0)");
+            }
         }
         parent::executeInstall();
     }
