@@ -2,16 +2,16 @@
 /** Tools > zenX Floorum: settings, link placement, and moderation. */
 require 'includes/application_top.php';
 global $db, $messageStack;
-require_once dirname(__DIR__) . '/catalog/includes/classes/JnsFloorumManager.php';
-JnsFloorumManager::ensureSchema();
+require_once dirname(__DIR__) . '/catalog/includes/classes/ZenxFloorumManager.php';
+ZenxFloorumManager::ensureSchema();
 $e = static fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $tokenField = '<input type="hidden" name="securityToken" value="' . $e($_SESSION['securityToken'] ?? '') . '">';
-$fp = JnsFloorumManager::table('profiles');
-$fj = JnsFloorumManager::table('jobs');
-$ft = JnsFloorumManager::table('threads');
-$fpo = JnsFloorumManager::table('posts');
-$fm = JnsFloorumManager::table('messages');
-$fr = JnsFloorumManager::table('reviews');
+$fp = ZenxFloorumManager::table('profiles');
+$fj = ZenxFloorumManager::table('jobs');
+$ft = ZenxFloorumManager::table('threads');
+$fpo = ZenxFloorumManager::table('posts');
+$fm = ZenxFloorumManager::table('messages');
+$fr = ZenxFloorumManager::table('reviews');
 
 function floorum_save_setting(string $key, string $value): void
 {
@@ -40,7 +40,7 @@ function floorum_save_setting(string $key, string $value): void
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals((string)($_SESSION['securityToken'] ?? ''), (string)($_POST['securityToken'] ?? ''))) {
         $messageStack->add_session('Security token mismatch.', 'error');
-        zen_redirect(zen_href_link(FILENAME_JNS_FLOORUM));
+        zen_redirect(zen_href_link(FILENAME_ZENX_FLOORUM));
     }
     $action = (string)($_POST['floorum_action'] ?? '');
     $id = (int)($_POST['id'] ?? 0);
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         floorum_save_setting('ZENX_FLOORUM_LINK_LABEL',
             trim((string)($_POST['ZENX_FLOORUM_LINK_LABEL'] ?? '')) ?: 'The Floorum');
         $placements = array_values(array_intersect(
-            array_keys(JnsFloorumManager::placementOptions()),
+            array_keys(ZenxFloorumManager::placementOptions()),
             array_map('strval', (array)($_POST['placements'] ?? []))));
         if (in_array('none', $placements, true) || $placements === []) {
             $placements = ['none'];
@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $db->Execute("UPDATE $fr SET status = '$status' WHERE review_id = $id");
         $messageStack->add_session('Review ' . $status . '.', 'success');
     }
-    zen_redirect(zen_href_link(FILENAME_JNS_FLOORUM));
+    zen_redirect(zen_href_link(FILENAME_ZENX_FLOORUM));
 }
 
 $counts = [
@@ -114,7 +114,7 @@ $rows = $db->Execute("SELECT * FROM $fj WHERE status <> 'removed' ORDER BY FIELD
 while (!$rows->EOF) { $jobs[] = $rows->fields; $rows->MoveNext(); }
 $threads = [];
 $rows = $db->Execute("SELECT t.*, b.title AS board_title FROM $ft t INNER JOIN "
-    . JnsFloorumManager::table('boards') . " b ON b.board_id = t.board_id"
+    . ZenxFloorumManager::table('boards') . " b ON b.board_id = t.board_id"
     . " WHERE t.status <> 'removed' ORDER BY FIELD(t.status,'pending','approved'), t.last_post_at DESC LIMIT 100");
 while (!$rows->EOF) { $threads[] = $rows->fields; $rows->MoveNext(); }
 $posts = [];
@@ -125,7 +125,7 @@ $reviews = [];
 $rows = $db->Execute("SELECT r.*, p.business_name FROM $fr r INNER JOIN $fp p ON p.profile_id = r.profile_id"
     . " WHERE r.status = 'approved' ORDER BY r.date_added DESC LIMIT 50");
 while (!$rows->EOF) { $reviews[] = $rows->fields; $rows->MoveNext(); }
-$placements = JnsFloorumManager::placements();
+$placements = ZenxFloorumManager::placements();
 $boolSettings = [
     'ZENX_FLOORUM_ENABLED' => ['Floorum enabled', 'Master switch for the Floorum pages and link.'],
     'ZENX_FLOORUM_APPROVE_PROFILES' => ['Review installer profiles before public', 'New profiles wait here for approval. Installers can still edit anytime.'],
@@ -176,20 +176,20 @@ customer accounts; installers edit their own profiles from My Floorum.</p>
 </div>
 
 <div class="card"><h3>Settings &amp; link placement</h3>
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_FLOORUM); ?>">
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>">
 <?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="settings">
 <?php foreach ($boolSettings as $key => [$label, $hint]) { ?>
 <label class="check"><input type="checkbox" name="<?php echo $e($key); ?>" value="1"<?php
-    echo JnsFloorumManager::setting($key) === '1' ? ' checked' : ''; ?>>
+    echo ZenxFloorumManager::setting($key) === '1' ? ' checked' : ''; ?>>
 <?php echo $e($label); ?></label>
 <p class="hint"><?php echo $e($hint); ?></p>
 <?php } ?>
 <label for="fl-label">Link label</label>
 <input class="form-control" type="text" id="fl-label" name="ZENX_FLOORUM_LINK_LABEL"
- value="<?php echo $e(JnsFloorumManager::setting('ZENX_FLOORUM_LINK_LABEL')); ?>">
+ value="<?php echo $e(ZenxFloorumManager::setting('ZENX_FLOORUM_LINK_LABEL')); ?>">
 <label>Show the Floorum link in (pick any combination)</label>
-<?php foreach (JnsFloorumManager::placementOptions() as $key => $label) { ?>
+<?php foreach (ZenxFloorumManager::placementOptions() as $key => $label) { ?>
 <label class="check"><input type="checkbox" name="placements[]" value="<?php echo $e($key); ?>"<?php
     echo ($key === 'none' ? $placements === [] : in_array($key, $placements, true)) ? ' checked' : ''; ?>>
 <?php echo $e($label); ?></label>
@@ -213,13 +213,13 @@ Choosing None (or nothing) removes every automatic link.</p>
 <td class="actions">
 <?php foreach (['approved' => 'Approve', 'suspended' => 'Suspend', 'rejected' => 'Reject'] as $st => $label) { ?>
 <?php if ($p['status'] !== $st) { ?>
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_FLOORUM); ?>"><?php echo $tokenField; ?>
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>"><?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="profile_status">
 <input type="hidden" name="id" value="<?php echo (int)$p['profile_id']; ?>">
 <input type="hidden" name="status" value="<?php echo $st; ?>">
 <button class="btn btn-default"><?php echo $label; ?></button></form>
 <?php } } ?>
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_FLOORUM); ?>"><?php echo $tokenField; ?>
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>"><?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="profile_flags">
 <input type="hidden" name="id" value="<?php echo (int)$p['profile_id']; ?>">
 <label style="display:inline;font-weight:400"><input type="checkbox" name="featured" value="1"<?php echo (int)$p['featured'] ? ' checked' : ''; ?>> Featured</label>
@@ -239,7 +239,7 @@ Choosing None (or nothing) removes every automatic link.</p>
 <td class="actions">
 <?php foreach (['open' => 'Open', 'closed' => 'Close', 'removed' => 'Remove'] as $st => $label) { ?>
 <?php if ($j['status'] !== $st) { ?>
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_FLOORUM); ?>"><?php echo $tokenField; ?>
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>"><?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="job_status">
 <input type="hidden" name="id" value="<?php echo (int)$j['job_id']; ?>">
 <input type="hidden" name="status" value="<?php echo $st; ?>">
@@ -257,13 +257,13 @@ Choosing None (or nothing) removes every automatic link.</p>
 <td class="actions">
 <?php foreach (['approved' => 'Approve', 'removed' => 'Remove'] as $st => $label) { ?>
 <?php if ($t['status'] !== $st) { ?>
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_FLOORUM); ?>"><?php echo $tokenField; ?>
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>"><?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="thread_status">
 <input type="hidden" name="id" value="<?php echo (int)$t['thread_id']; ?>">
 <input type="hidden" name="status" value="<?php echo $st; ?>">
 <button class="btn btn-default"><?php echo $label; ?></button></form>
 <?php } } ?>
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_FLOORUM); ?>"><?php echo $tokenField; ?>
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>"><?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="thread_flags">
 <input type="hidden" name="id" value="<?php echo (int)$t['thread_id']; ?>">
 <label style="display:inline;font-weight:400"><input type="checkbox" name="sticky" value="1"<?php echo (int)$t['sticky'] ? ' checked' : ''; ?>> Sticky</label>
@@ -280,7 +280,7 @@ Choosing None (or nothing) removes every automatic link.</p>
 <td><?php echo $e($post['thread_title']); ?></td><td><?php echo $e($post['author_name']); ?></td>
 <td class="actions">
 <?php foreach (['approved' => 'Approve', 'removed' => 'Remove'] as $st => $label) { ?>
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_FLOORUM); ?>"><?php echo $tokenField; ?>
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>"><?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="post_status">
 <input type="hidden" name="id" value="<?php echo (int)$post['post_id']; ?>">
 <input type="hidden" name="status" value="<?php echo $st; ?>">
@@ -297,7 +297,7 @@ Choosing None (or nothing) removes every automatic link.</p>
 <td><?php echo str_repeat('★', (int)$r['rating']); ?></td>
 <td><b><?php echo $e($r['author_name']); ?></b><br><?php echo $e(mb_strimwidth(strip_tags((string)$r['body']), 0, 160, '…')); ?></td>
 <td class="actions">
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_FLOORUM); ?>"><?php echo $tokenField; ?>
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>"><?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="review_status">
 <input type="hidden" name="id" value="<?php echo (int)$r['review_id']; ?>">
 <input type="hidden" name="status" value="removed">

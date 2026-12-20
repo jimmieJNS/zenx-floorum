@@ -10,7 +10,7 @@
  * estimates (unknown ZIPs fall back to ZIP-prefix ordering, never a
  * guessed location).
  */
-class JnsFloorumManager
+class ZenxFloorumManager
 {
     public static function table(string $name): string
     {
@@ -373,3 +373,6 @@ class JnsFloorumManager
         }
     }
 }
+
+// Legacy class alias for cross-plugin/template references (dual-read).
+if (!class_exists('JnsFloorumManager', false)) class_alias('ZenxFloorumManager', 'JnsFloorumManager');

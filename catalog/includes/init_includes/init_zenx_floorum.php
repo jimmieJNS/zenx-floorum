@@ -10,18 +10,18 @@
 if (!defined('IS_ADMIN_FLAG')) {
     die('Illegal Access');
 }
-require_once dirname(__DIR__) . '/classes/JnsFloorumManager.php';
+require_once dirname(__DIR__) . '/classes/ZenxFloorumManager.php';
 
-if (!JnsFloorumManager::enabled()) {
+if (!ZenxFloorumManager::enabled()) {
     return;
 }
-$floorumPlacements = JnsFloorumManager::placements();
+$floorumPlacements = ZenxFloorumManager::placements();
 $floorumInject = array_values(array_intersect($floorumPlacements,
     ['header', 'utility', 'resources', 'footer', 'category']));
 if ($floorumInject === [] || (($_GET['main_page'] ?? '') === 'floorum')) {
     return;
 }
-$floorumLabel = JnsFloorumManager::setting('ZENX_FLOORUM_LINK_LABEL') ?: 'The Floorum';
+$floorumLabel = ZenxFloorumManager::setting('ZENX_FLOORUM_LINK_LABEL') ?: 'The Floorum';
 $floorumUrl = zen_href_link('floorum', '', 'SSL');
 
 ob_start(static function (string $html) use ($floorumInject, $floorumLabel, $floorumUrl): string {
@@ -36,7 +36,7 @@ ob_start(static function (string $html) use ($floorumInject, $floorumLabel, $flo
         }
         if ($place === 'resources') {
             $item = '<li data-floorum-placement="resources"><a class="dropdown-item" href="' . $url . '">' . $label . '</a></li>';
-            // JNS/Bootstrap utility Resources dropdown, then generic fallback.
+            // zenX/Bootstrap utility Resources dropdown, then generic fallback.
             if (preg_match('/(aria-labelledby="[^"]*[Rr]esources[^"]*">)/', $html, $m, PREG_OFFSET_CAPTURE)) {
                 $pos = $m[1][1] + strlen($m[1][0]);
                 $html = substr($html, 0, $pos) . $item . substr($html, $pos);
@@ -45,7 +45,7 @@ ob_start(static function (string $html) use ($floorumInject, $floorumLabel, $flo
                 $html = substr($html, 0, $pos) . $item . substr($html, $pos);
             }
         } elseif ($place === 'utility') {
-            $link = '<a data-floorum-placement="utility" class="jns-utility-link floorum-utility-link" href="' . $url . '">' . $label . '</a>';
+            $link = '<a data-floorum-placement="utility" class="zenx-utility-link jns-utility-link floorum-utility-link" href="' . $url . '">' . $label . '</a>';
             if (preg_match('/(<nav[^>]*class="[^"]*utility-links[^"]*"[^>]*>)/', $html, $m, PREG_OFFSET_CAPTURE)) {
                 $pos = $m[1][1] + strlen($m[1][0]);
                 $html = substr($html, 0, $pos) . $link . substr($html, $pos);

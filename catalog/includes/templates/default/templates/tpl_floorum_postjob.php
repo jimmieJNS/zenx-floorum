@@ -10,7 +10,7 @@
 <div><label>Town</label><input name="town" required maxlength="64" placeholder="Town"></div>
 <div><label>ZIP</label><input name="zip" value="<?php echo $floorumE($floorumAccountZip); ?>" maxlength="5" inputmode="numeric" placeholder="ZIP"></div>
 <div><label>Flooring type</label><select name="flooring_type"><option value="">Not sure yet</option>
-<?php foreach (JnsFloorumManager::trades() as $t) { ?><option><?php echo $floorumE($t); ?></option><?php } ?></select></div>
+<?php foreach (ZenxFloorumManager::trades() as $t) { ?><option><?php echo $floorumE($t); ?></option><?php } ?></select></div>
 <div><label>Approx. sq ft</label><input name="sqft" inputmode="numeric" placeholder="e.g. 650"></div>
 <div class="full"><label>Timing</label><input name="timing" maxlength="64" placeholder="e.g. Ready now / getting prices / next month"></div>
 <div class="full"><label>Details</label><textarea name="description" rows="6" required placeholder="Rooms, tear-out, baseboards, stairs, subfloor concerns, material already bought?"></textarea></div>

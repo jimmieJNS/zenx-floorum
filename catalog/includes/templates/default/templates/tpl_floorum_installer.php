@@ -31,7 +31,7 @@
 <b><?php echo $floorumE($r['author_name']); ?></b> <span class="meta"><?php echo $floorumE(date('M j, Y', strtotime($r['date_added']))); ?></span>
 <p><?php echo nl2br($floorumE($r['body'])); ?></p></div>
 <?php } ?>
-<?php if ($floorumCustomerId > 0 && JnsFloorumManager::setting('ZENX_FLOORUM_REVIEWS_ENABLED') === '1'
+<?php if ($floorumCustomerId > 0 && ZenxFloorumManager::setting('ZENX_FLOORUM_REVIEWS_ENABLED') === '1'
     && !($floorumMyProfile && (int)$floorumMyProfile['profile_id'] === (int)$p['profile_id'])) { ?>
 <div class="card" style="margin-top:16px"><h3>Review this installer</h3>
 <form method="post" action="<?php echo $floorumLink(['view'=>'installer','id'=>(int)$p['profile_id']]); ?>" class="formgrid">

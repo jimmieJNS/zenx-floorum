@@ -1,6 +1,6 @@
 <?php $p = $floorumMyProfile; ?>
 <h2 class="title"><?php echo $p ? 'Edit your installer profile' : 'Join The Floorum as an installer'; ?></h2>
-<p class="sub">Build a profile with your towns, trades, and license/insurance status. Basic profiles are free to start<?php echo JnsFloorumManager::setting('ZENX_FLOORUM_APPROVE_PROFILES') === '1' ? '; the store reviews profiles before they go public' : ''; ?>. You can edit your info anytime.</p>
+<p class="sub">Build a profile with your towns, trades, and license/insurance status. Basic profiles are free to start<?php echo ZenxFloorumManager::setting('ZENX_FLOORUM_APPROVE_PROFILES') === '1' ? '; the store reviews profiles before they go public' : ''; ?>. You can edit your info anytime.</p>
 <?php if ($floorumCustomerId <= 0) { ?>
 <div class="card"><p><a href="<?php echo zen_href_link(FILENAME_LOGIN, '', 'SSL'); ?>">Log in to your store account</a> (or create one) to join as an installer — your profile ties to that login so you can edit it later.</p></div>
 <?php } else { ?>
@@ -14,7 +14,7 @@
 <div class="full"><label>Towns you serve</label><input name="towns_served" maxlength="255" value="<?php echo $floorumE($p['towns_served'] ?? ''); ?>" placeholder="New Port Richey, Hudson, Trinity…"></div>
 <div class="full"><label>Trades</label><div class="tags">
 <?php $mine = $p ? array_filter(array_map('trim', explode(',', (string)$p['trades']))) : []; ?>
-<?php foreach (JnsFloorumManager::trades() as $t) { ?><label class="tag" style="cursor:pointer"><input type="checkbox" name="trades[]" value="<?php echo $floorumE($t); ?>"<?php echo in_array($t, $mine, true) ? ' checked' : ''; ?> style="width:auto"> <?php echo $floorumE($t); ?></label><?php } ?>
+<?php foreach (ZenxFloorumManager::trades() as $t) { ?><label class="tag" style="cursor:pointer"><input type="checkbox" name="trades[]" value="<?php echo $floorumE($t); ?>"<?php echo in_array($t, $mine, true) ? ' checked' : ''; ?> style="width:auto"> <?php echo $floorumE($t); ?></label><?php } ?>
 </div></div>
 <div><label>Years installing</label><input name="years_installing" inputmode="numeric" value="<?php echo $floorumE($p['years_installing'] ?? ''); ?>" placeholder="e.g. 12"></div>
 <div><label>Phone (public)</label><input name="phone" maxlength="32" value="<?php echo $floorumE($p['phone'] ?? ''); ?>" placeholder="Optional"></div>

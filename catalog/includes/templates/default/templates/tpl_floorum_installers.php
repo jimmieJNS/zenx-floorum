@@ -3,7 +3,7 @@
 <form class="search" action="index.php" method="get"><input type="hidden" name="main_page" value="floorum"><input type="hidden" name="view" value="installers">
 <input name="zip" value="<?php echo $floorumE($floorumUserZip); ?>" placeholder="Town or ZIP" aria-label="Town or ZIP">
 <select name="trade" aria-label="Flooring type"><option value="">All flooring types</option>
-<?php foreach (JnsFloorumManager::trades() as $t) { ?><option<?php echo $floorumData['trade'] === $t ? ' selected' : ''; ?>><?php echo $floorumE($t); ?></option><?php } ?></select>
+<?php foreach (ZenxFloorumManager::trades() as $t) { ?><option<?php echo $floorumData['trade'] === $t ? ' selected' : ''; ?>><?php echo $floorumE($t); ?></option><?php } ?></select>
 <select name="distance" aria-label="Distance">
 <?php foreach ([999=>'Any distance',10=>'Within 10 miles',25=>'Within 25 miles',50=>'Within 50 miles'] as $v=>$label) { ?><option value="<?php echo $v; ?>"<?php echo $floorumData['distance'] === $v ? ' selected' : ''; ?>><?php echo $label; ?></option><?php } ?></select>
 <button>Find installers</button></form>

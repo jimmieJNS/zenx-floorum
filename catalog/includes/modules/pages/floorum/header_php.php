@@ -3,7 +3,7 @@
  * zenX Floorum: installer finder / job classifieds / forum inside the
  * store template. Accounts are ordinary store customer accounts.
  */
-$floorumManagerFiles = glob(DIR_FS_CATALOG . 'zc_plugins/JnsFloorum/*/catalog/includes/classes/JnsFloorumManager.php');
+$floorumManagerFiles = glob(DIR_FS_CATALOG . 'zc_plugins/ZenxFloorum/*/catalog/includes/classes/ZenxFloorumManager.php');
 require_once $floorumManagerFiles[0];
 
 $floorumViews = ['home', 'installers', 'installer', 'jobs', 'job', 'forum',
@@ -28,7 +28,7 @@ if ($floorumCustomerId > 0) {
         $floorumAccountZip = preg_replace('/[^0-9]/', '', substr((string)$floorumAddr->fields['entry_postcode'], 0, 5));
     }
 }
-$floorumUserZip = JnsFloorumManager::resolveZip((string)($_GET['zip'] ?? '')) ?: $floorumAccountZip;
+$floorumUserZip = ZenxFloorumManager::resolveZip((string)($_GET['zip'] ?? '')) ?: $floorumAccountZip;
 
 if (empty($_SESSION['floorum_token'])) {
     $_SESSION['floorum_token'] = bin2hex(random_bytes(16));
@@ -38,14 +38,14 @@ $floorumE = static fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $floorumLink = static fn(array $params = []) => zen_href_link('floorum',
     http_build_query($params), 'SSL');
 
-JnsFloorumManager::ensureSchema();
-$fp = JnsFloorumManager::table('profiles');
-$fj = JnsFloorumManager::table('jobs');
-$fb = JnsFloorumManager::table('boards');
-$ft = JnsFloorumManager::table('threads');
-$fpo = JnsFloorumManager::table('posts');
-$fm = JnsFloorumManager::table('messages');
-$fr = JnsFloorumManager::table('reviews');
+ZenxFloorumManager::ensureSchema();
+$fp = ZenxFloorumManager::table('profiles');
+$fj = ZenxFloorumManager::table('jobs');
+$fb = ZenxFloorumManager::table('boards');
+$ft = ZenxFloorumManager::table('threads');
+$fpo = ZenxFloorumManager::table('posts');
+$fm = ZenxFloorumManager::table('messages');
+$fr = ZenxFloorumManager::table('reviews');
 
 $floorumMyProfile = null;
 if ($floorumCustomerId > 0) {
@@ -72,14 +72,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $messageStack->add_session('login', 'Please log in to your store account to use The Floorum.', 'caution');
         zen_redirect(zen_href_link(FILENAME_LOGIN, '', 'SSL'));
     }
-    $myName = JnsFloorumManager::customerName($floorumCustomerId);
-    $approvePosts = JnsFloorumManager::setting('ZENX_FLOORUM_APPROVE_POSTS') === '1';
+    $myName = ZenxFloorumManager::customerName($floorumCustomerId);
+    $approvePosts = ZenxFloorumManager::setting('ZENX_FLOORUM_APPROVE_POSTS') === '1';
 
     if ($action === 'save_profile') {
         $name = trim((string)($_POST['business_name'] ?? ''));
         $town = trim((string)($_POST['base_town'] ?? ''));
         $zip = preg_replace('/[^0-9]/', '', substr((string)($_POST['base_zip'] ?? ''), 0, 5));
-        $trades = array_values(array_intersect(JnsFloorumManager::trades(),
+        $trades = array_values(array_intersect(ZenxFloorumManager::trades(),
             array_map('strval', (array)($_POST['trades'] ?? []))));
         $website = trim((string)($_POST['website'] ?? ''));
         if ($website !== '' && !preg_match('#^https?://#i', $website)) {
@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 . ", last_modified = NOW() WHERE profile_id = " . (int)$floorumMyProfile['profile_id']);
             $messageStack->add_session('floorum', 'Your installer profile was updated.', 'success');
         } else {
-            $status = JnsFloorumManager::setting('ZENX_FLOORUM_APPROVE_PROFILES') === '1' ? 'pending' : 'approved';
+            $status = ZenxFloorumManager::setting('ZENX_FLOORUM_APPROVE_PROFILES') === '1' ? 'pending' : 'approved';
             $cols = implode(', ', array_keys($fields));
             $vals = implode(', ', array_map(static fn($v) => "'" . zen_db_input((string)$v) . "'", $fields));
             $db->Execute("INSERT INTO $fp (customers_id, $cols, status, date_added, last_modified) VALUES ("
@@ -118,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $messageStack->add_session('floorum', $status === 'pending'
                 ? 'Profile submitted — the store reviews profiles before they go public. You can edit it anytime from My Floorum.'
                 : 'Your installer profile is live.', 'success');
-            JnsFloorumManager::notifyStore('New Floorum installer profile: ' . $name,
+            ZenxFloorumManager::notifyStore('New Floorum installer profile: ' . $name,
                 "$name ($town $zip) submitted an installer profile"
                 . ($status === 'pending' ? ' and is waiting for approval in Admin > Tools > zenX Floorum.' : ' and is now public.'));
         }
@@ -143,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $jobId = (int)$db->Insert_ID();
         $messageStack->add_session('floorum', $status === 'pending'
             ? 'Job submitted for review.' : 'Your job is posted — local installers can reply from the job page.', 'success');
-        JnsFloorumManager::notifyStore('New Floorum job: ' . $title,
+        ZenxFloorumManager::notifyStore('New Floorum job: ' . $title,
             "$myName posted a job in $town $zip: $title");
         zen_redirect($floorumLink(['view' => 'job', 'id' => $jobId]));
     }
@@ -219,10 +219,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     . " WHERE customers_id = " . (int)$profile->fields['customers_id'] . " LIMIT 1");
                 $toEmail = $cust->EOF ? '' : (string)$cust->fields['customers_email_address'];
             }
-            JnsFloorumManager::notify((string)$profile->fields['business_name'], $toEmail, $subject,
+            ZenxFloorumManager::notify((string)$profile->fields['business_name'], $toEmail, $subject,
                 "$myName sent you a message on The Floorum:\n\n$body\n\nReply from My Floorum after logging in to the store.");
             if ($toEmail === '') {
-                JnsFloorumManager::notifyStore($subject, "$myName messaged "
+                ZenxFloorumManager::notifyStore($subject, "$myName messaged "
                     . $profile->fields['business_name'] . " (no email on profile):\n\n$body");
             }
             $messageStack->add_session('floorum', 'Message sent to ' . $profile->fields['business_name'] . '.', 'success');
@@ -242,7 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cust = $db->Execute("SELECT customers_email_address FROM " . TABLE_CUSTOMERS
             . " WHERE customers_id = " . (int)$job->fields['customers_id'] . " LIMIT 1");
         if (!$cust->EOF) {
-            JnsFloorumManager::notify('Customer', (string)$cust->fields['customers_email_address'], $subject,
+            ZenxFloorumManager::notify('Customer', (string)$cust->fields['customers_email_address'], $subject,
                 "$myName replied to your Floorum job \"" . $job->fields['title'] . "\":\n\n$body\n\nReply from My Floorum after logging in to the store.");
         }
         $messageStack->add_session('floorum', 'Reply sent to the customer.', 'success');
@@ -253,7 +253,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $profileId = (int)($_POST['profile_id'] ?? 0);
         $rating = max(1, min(5, (int)($_POST['rating'] ?? 5)));
         $body = trim((string)($_POST['body'] ?? ''));
-        if (JnsFloorumManager::setting('ZENX_FLOORUM_REVIEWS_ENABLED') !== '1' || $body === ''
+        if (ZenxFloorumManager::setting('ZENX_FLOORUM_REVIEWS_ENABLED') !== '1' || $body === ''
             || ($floorumMyProfile && (int)$floorumMyProfile['profile_id'] === $profileId)) {
             $messageStack->add_session('floorum', 'Review could not be posted.', 'error');
             zen_redirect($floorumLink(['view' => 'installer', 'id' => $profileId]));
@@ -314,8 +314,8 @@ if ($floorumView === 'installers' || $floorumView === 'home') {
             continue;
         }
         $profile['miles'] = $floorumUserZip !== ''
-            ? JnsFloorumManager::milesBetween($floorumUserZip, (string)$profile['base_zip']) : null;
-        $profile['rank'] = JnsFloorumManager::zipRank($floorumUserZip, (string)$profile['base_zip']);
+            ? ZenxFloorumManager::milesBetween($floorumUserZip, (string)$profile['base_zip']) : null;
+        $profile['rank'] = ZenxFloorumManager::zipRank($floorumUserZip, (string)$profile['base_zip']);
         if ($floorumUserZip !== '' && $maxMiles < 999
             && ($profile['miles'] === null || $profile['miles'] > $maxMiles)) {
             $rows->MoveNext();
@@ -349,7 +349,7 @@ if ($floorumView === 'installer') {
     if ($floorumData['profile']) {
         $pid = (int)$floorumData['profile']['profile_id'];
         $floorumData['profile']['miles'] = $floorumUserZip !== ''
-            ? JnsFloorumManager::milesBetween($floorumUserZip, (string)$floorumData['profile']['base_zip']) : null;
+            ? ZenxFloorumManager::milesBetween($floorumUserZip, (string)$floorumData['profile']['base_zip']) : null;
         $reviews = [];
         $rows = $db->Execute("SELECT * FROM $fr WHERE profile_id = $pid AND status = 'approved' ORDER BY date_added DESC");
         while (!$rows->EOF) {

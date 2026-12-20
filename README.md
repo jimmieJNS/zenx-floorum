@@ -23,8 +23,8 @@ ordinary store customer accounts — no second login.
   remove reviews, settings.
 
 ## Install
-Copy `JnsFloorum` into `zc_plugins/` (so the plugin lives at
-`zc_plugins/JnsFloorum/v1.0.0/`), then Admin > Modules > Plugin Manager >
+Copy `ZenxFloorum` into `zc_plugins/` (so the plugin lives at
+`zc_plugins/ZenxFloorum/v1.0.1/`), then Admin > Modules > Plugin Manager >
 Install. Page: `index.php?main_page=floorum`. Admin: Tools > zenX Floorum.
 Boards and starter Shop Talk threads are seeded once on an empty forum.
 
@@ -45,7 +45,7 @@ DROP TABLE IF EXISTS zenx_floorum_profiles, zenx_floorum_jobs,
   zenx_floorum_messages, zenx_floorum_reviews;
 ```
 (Use your DB_PREFIX if your store has one.) Then delete
-`zc_plugins/JnsFloorum`.
+`zc_plugins/ZenxFloorum`.
 
 ## External services
 None. No external calls, no tracking, no phone-home. Distance estimates use
@@ -68,3 +68,4 @@ topics) and list it in `sitemap.xml`, which robots.txt should reference.
 
 ## License
 GPL-2.0.
+

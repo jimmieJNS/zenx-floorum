@@ -5,5 +5,5 @@ if (!defined('IS_ADMIN_FLAG')) {
 }
 $autoLoadConfig[175][] = [
     'autoType' => 'init_script',
-    'loadFile' => 'init_jns_floorum.php',
+    'loadFile' => 'init_zenx_floorum.php',
 ];
