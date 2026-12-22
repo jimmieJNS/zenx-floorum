@@ -24,7 +24,7 @@ ordinary store customer accounts — no second login.
 
 ## Install
 Copy `ZenxFloorum` into `zc_plugins/` (so the plugin lives at
-`zc_plugins/ZenxFloorum/v1.0.1/`), then Admin > Modules > Plugin Manager >
+`zc_plugins/ZenxFloorum/v1.0.2/`), then Admin > Modules > Plugin Manager >
 Install. Page: `index.php?main_page=floorum`. Admin: Tools > zenX Floorum.
 Boards and starter Shop Talk threads are seeded once on an empty forum.
 
@@ -69,3 +69,6 @@ topics) and list it in `sitemap.xml`, which robots.txt should reference.
 ## License
 GPL-2.0.
 
+## v1.0.2 (2026-12-21)
+
+admin layout cleanup — How It Works help, sticky save bar with unsaved-changes warning on settings. Layout only — no settings, data or behavior changes.

@@ -161,6 +161,28 @@ body.zenx-admin-skin.zenx-dark .zenx-floorum-admin .form-control{background:#232
 .zenx-floorum-admin .btn{min-height:32px;padding:5px 10px}
 .zenx-floorum-admin .empty{padding:14px 4px;opacity:.8}
 .zenx-floorum-admin .badge-pending{background:#fff2df;color:#955100;border:1px solid #ffd49a;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
+.zxmg-help{border:1px solid #dbe3ec;border-radius:12px;background:#fff;color:#1c2733;padding:12px 16px;margin:14px 0}
+.zxmg-help>summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}
+.zxmg-help>summary::-webkit-details-marker{display:none}
+.zxmg-help>summary:before{content:"\25B8 ";color:#2b6cb0}
+.zxmg-help[open]>summary:before{content:"\25BE "}
+.zxmg-help div{margin-top:8px}
+.zxmg-badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8eef5;color:#1b3a5c;font-size:12px;font-weight:700;white-space:nowrap}
+.zxmg-badge.good{background:#dff2e2;color:#14532d}
+.zxmg-badge.warn{background:#fdf0d3;color:#713f12}
+.zxmg-badge.bad{background:#fbe0e0;color:#7f1d1d}
+.zxmg-badge.muted{background:#e5e7eb;color:#374151}
+.zxmg-savebar{position:sticky;bottom:0;z-index:25;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:13px 16px;margin-top:16px;box-shadow:0 -2px 10px rgba(0,0,0,.08);color:#1c2733}
+.zxmg-unsaved{display:none;font-weight:700;color:#92400e;background:#fef3c7;border-radius:999px;padding:5px 13px}
+.zxmg-unsaved.on{display:inline-block}
+body.zenx-admin-skin.zenx-dark .zxmg-help{background:#1e242e;border-color:#39434f;color:#e2e8f0}
+body.zenx-admin-skin.zenx-dark .zxmg-badge{background:#31435a;color:#d6e7f8}
+body.zenx-admin-skin.zenx-dark .zxmg-badge.good{background:#1d4028;color:#b7e4c7}
+body.zenx-admin-skin.zenx-dark .zxmg-badge.warn{background:#4a3a17;color:#f5dfae}
+body.zenx-admin-skin.zenx-dark .zxmg-badge.bad{background:#4a2222;color:#f3c2c2}
+body.zenx-admin-skin.zenx-dark .zxmg-badge.muted{background:#374151;color:#e5e7eb}
+body.zenx-admin-skin.zenx-dark .zxmg-savebar{background:#232b36;border-color:#39434f;color:#e2e8f0}
+body.zenx-admin-skin.zenx-dark .zxmg-unsaved{color:#fde68a;background:#4a3a17}
 </style>
 </head>
 <body>
@@ -169,6 +191,10 @@ body.zenx-admin-skin.zenx-dark .zenx-floorum-admin .form-control{background:#232
 <h1>zenX Floorum</h1>
 <p>Installer finder, job classifieds, and flooring forum. Accounts are store
 customer accounts; installers edit their own profiles from My Floorum.</p>
+<details class="zxmg-help"><summary>How It Works</summary><div>
+<p>Find an Installer lists approved profiles closest-first from the customer's account ZIP (or a town/ZIP they type) &mdash; exact addresses are never shown. Customers post jobs, installers reply by private message, and the forum boards run inside your store template. Accounts are ordinary store customer accounts, no second login.</p>
+<p>Moderate here: approve/suspend/reject profiles, close/remove jobs, approve/remove topics and posts, sticky/lock, remove reviews. Link placement below chooses where the Floorum link appears (header, utility bar, Resources, footer, category menu, sidebox, any combination, or none).</p>
+</div></details>
 <div class="stats">
 <?php foreach ($counts as $label => $c) { ?>
 <div class="stat"><strong><?php echo $c; ?></strong> <?php echo $e($label); ?></div>
@@ -176,7 +202,7 @@ customer accounts; installers edit their own profiles from My Floorum.</p>
 </div>
 
 <div class="card"><h3>Settings &amp; link placement</h3>
-<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>">
+<form method="post" data-zxmg-dirty action="<?php echo zen_href_link(FILENAME_ZENX_FLOORUM); ?>">
 <?php echo $tokenField; ?>
 <input type="hidden" name="floorum_action" value="settings">
 <?php foreach ($boolSettings as $key => [$label, $hint]) { ?>
@@ -196,7 +222,7 @@ customer accounts; installers edit their own profiles from My Floorum.</p>
 <?php } ?>
 <p class="hint">Sidebox also needs the box turned on in Layout Boxes Controller.
 Choosing None (or nothing) removes every automatic link.</p>
-<p style="margin-top:14px"><button type="submit" class="btn btn-primary">Save settings</button></p>
+<div class="zxmg-savebar"><button type="submit" class="btn btn-primary">Save settings</button><span class="zxmg-unsaved">Unsaved changes</span></div>
 </form></div>
 
 <div class="card"><h3>Installer profiles (<?php echo count($profiles); ?>)</h3>
@@ -304,6 +330,16 @@ Choosing None (or nothing) removes every automatic link.</p>
 <button class="btn btn-default">Remove</button></form></td></tr>
 <?php } ?></tbody></table><?php } ?></div>
 </div>
+<script>
+(function(){var dirty=false;
+document.querySelectorAll('form[data-zxmg-dirty]').forEach(function(f){
+  function mark(){dirty=true;var u=f.querySelector('.zxmg-unsaved');if(u)u.classList.add('on');}
+  f.addEventListener('input',mark);f.addEventListener('change',mark);
+  f.addEventListener('submit',function(){dirty=false;});
+});
+window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue='';}});
+})();
+</script>
 <?php require DIR_WS_INCLUDES . 'footer.php'; ?>
 </body>
 </html>
