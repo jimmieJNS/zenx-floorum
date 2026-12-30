@@ -3,8 +3,9 @@
  * zenX Floorum: installer finder / job classifieds / forum inside the
  * store template. Accounts are ordinary store customer accounts.
  */
-$floorumManagerFiles = glob(DIR_FS_CATALOG . 'zc_plugins/ZenxFloorum/*/catalog/includes/classes/ZenxFloorumManager.php');
-require_once $floorumManagerFiles[0];
+if (!class_exists('ZenxFloorumManager', false)) {
+    require_once dirname(__DIR__, 3) . '/classes/ZenxFloorumManager.php';
+}
 
 $floorumViews = ['home', 'installers', 'installer', 'jobs', 'job', 'forum',
     'category', 'thread', 'postjob', 'join', 'my'];

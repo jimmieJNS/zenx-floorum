@@ -1,7 +1,9 @@
 <?php
 $floorumNav = ['home'=>'Forum Home','installers'=>'Find an Installer','jobs'=>'Job Classifieds','forum'=>'Forum','postjob'=>'Post a Job','join'=>'Join as Installer','my'=>'My Floorum' . ($floorumUnread > 0 ? ' (' . $floorumUnread . ')' : '')];
-$floorumCss = glob(DIR_FS_CATALOG . 'zc_plugins/ZenxFloorum/*/catalog/includes/templates/default/css/stylesheet_floorum.css');
-$floorumCssUrl = $floorumCss ? str_replace(DIR_FS_CATALOG, DIR_WS_CATALOG, $floorumCss[0]) : '';
+$floorumCssFile = dirname(__DIR__) . '/css/stylesheet_floorum.css';
+$floorumCssUrl = file_exists($floorumCssFile)
+    ? str_replace(DIR_FS_CATALOG, DIR_WS_CATALOG, $floorumCssFile) . '?v=1.0.4'
+    : '';
 $floorumStore = defined('STORE_NAME') && STORE_NAME !== '' ? STORE_NAME : 'the store';
 ?>
 <?php if ($floorumCssUrl) { ?><link rel="stylesheet" href="<?php echo $floorumE($floorumCssUrl); ?>"><?php } ?>
