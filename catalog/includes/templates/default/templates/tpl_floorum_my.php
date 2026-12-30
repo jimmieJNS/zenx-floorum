@@ -1,3 +1,4 @@
+<?php if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); } ?>
 <h2 class="title">My Floorum</h2>
 <?php if ($floorumCustomerId <= 0) { ?>
 <div class="card"><p><a href="<?php echo zen_href_link(FILENAME_LOGIN, '', 'SSL'); ?>">Log in to your store account</a> to see your installer profile, jobs, and messages.</p></div>

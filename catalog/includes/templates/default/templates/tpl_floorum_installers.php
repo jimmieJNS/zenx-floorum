@@ -1,3 +1,4 @@
+<?php if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); } ?>
 <h2 class="title"><?php echo $floorumUserZip !== '' ? 'Installers near ' . $floorumE($floorumUserZip) : 'Find an installer'; ?></h2>
 <p class="sub">Enter your town or ZIP — or log in — and installers sort closest first. Exact address is never shown to installers unless you share it.</p>
 <form class="search" action="index.php" method="get"><input type="hidden" name="main_page" value="floorum"><input type="hidden" name="view" value="installers">

@@ -1,4 +1,6 @@
-<?php $p = $floorumData['profile']; ?>
+<?php 
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
+$p = $floorumData['profile']; ?>
 <?php if (!$p) { ?><div class="empty">No installer profile found. <a href="<?php echo $floorumLink(['view'=>'installers']); ?>">Browse installers</a></div><?php } else { ?>
 <span class="badge"><?php echo (int)$p['featured'] ? 'FEATURED INSTALLER' : 'INSTALLER'; ?></span>
 <h2 class="title"><?php echo $floorumE($p['business_name']); ?></h2>

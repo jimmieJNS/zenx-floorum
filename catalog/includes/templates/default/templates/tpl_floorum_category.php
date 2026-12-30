@@ -1,4 +1,6 @@
-<?php $b = $floorumData['board']; ?>
+<?php 
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
+$b = $floorumData['board']; ?>
 <?php if (!$b) { ?><div class="empty">Board not found. <a href="<?php echo $floorumLink(['view'=>'forum']); ?>">Browse the forum</a></div><?php } else { ?>
 <h2 class="title"><?php echo $floorumE($b['title']); ?></h2>
 <p class="sub"><?php echo $floorumE($b['description']); ?></p>

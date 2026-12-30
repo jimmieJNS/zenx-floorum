@@ -1,4 +1,6 @@
-<?php $j = $floorumData['job']; ?>
+<?php 
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
+$j = $floorumData['job']; ?>
 <?php if (!$j) { ?><div class="empty">Job not found. <a href="<?php echo $floorumLink(['view'=>'jobs']); ?>">Browse jobs</a></div><?php } else { ?>
 <span class="badge"><?php echo $floorumE(strtoupper($j['status'])); ?> JOB</span>
 <h2 class="title"><?php echo $floorumE($j['title']); ?></h2>

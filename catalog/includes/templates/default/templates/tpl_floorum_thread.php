@@ -1,4 +1,6 @@
-<?php $t = $floorumData['thread']; ?>
+<?php 
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
+$t = $floorumData['thread']; ?>
 <?php if (!$t) { ?><div class="empty">Topic not found. <a href="<?php echo $floorumLink(['view'=>'forum']); ?>">Browse the forum</a></div><?php } else { ?>
 <p class="meta"><a href="<?php echo $floorumLink(['view'=>'category','board'=>$t['board_slug']]); ?>"><?php echo $floorumE($t['board_title']); ?></a></p>
 <h2 class="title"><?php echo $floorumE($t['title']); ?></h2>

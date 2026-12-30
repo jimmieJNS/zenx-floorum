@@ -1,4 +1,6 @@
-<?php $p = $floorumMyProfile; ?>
+<?php 
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
+$p = $floorumMyProfile; ?>
 <h2 class="title"><?php echo $p ? 'Edit your installer profile' : 'Join The Floorum as an installer'; ?></h2>
 <p class="sub">Build a profile with your towns, trades, and license/insurance status. Basic profiles are free to start<?php echo ZenxFloorumManager::setting('ZENX_FLOORUM_APPROVE_PROFILES') === '1' ? '; the store reviews profiles before they go public' : ''; ?>. You can edit your info anytime.</p>
 <?php if ($floorumCustomerId <= 0) { ?>

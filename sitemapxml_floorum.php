@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /**
  * SitemapXML plugin: The Floorum (zenX Floorum) discovery pages plus
  * approved installer profiles, open jobs, and approved topics.

@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /** zenX Floorum sidebox (enable in Layout Boxes Controller). */
 require_once dirname(__DIR__, 2) . '/classes/ZenxFloorumManager.php';
 if (ZenxFloorumManager::enabled()

@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 $content = '<div class="sideBoxContent zenx-floorum-sidebox"><ul>'
     . '<li><a href="' . zen_href_link('floorum', 'view=installers', 'SSL') . '">Find an Installer</a></li>'
     . '<li><a href="' . zen_href_link('floorum', 'view=jobs', 'SSL') . '">Job Classifieds</a></li>'

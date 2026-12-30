@@ -1,3 +1,4 @@
+<?php if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); } ?>
 <h2 class="title">Forum</h2>
 <p class="sub">Ask questions, show finished work, and talk shop.</p>
 <div class="cathead">Talk Flooring<span>Pick a board</span></div>

@@ -24,7 +24,7 @@ ordinary store customer accounts — no second login.
 
 ## Install
 Copy `ZenxFloorum` into `zc_plugins/` (so the plugin lives at
-`zc_plugins/ZenxFloorum/v1.0.4/`), then Admin > Modules > Plugin Manager >
+`zc_plugins/ZenxFloorum/v1.0.5/`), then Admin > Modules > Plugin Manager >
 Install. Page: `index.php?main_page=floorum`. Admin: Tools > zenX Floorum.
 Boards and starter Shop Talk threads are seeded once on an empty forum.
 
@@ -80,3 +80,9 @@ Fix: Floorum page fatalled (500) when an older version folder was still present 
 ## Compatibility and changelog
 
 - **v1.0.4 (2026-12-23):** Zen Cart **2.0.0 through 2.2.3**, PHP 8.0 or later (Zen Cart 2.2.x itself requires PHP 8.2+). Installer compatibility for Zen Cart 2.0.0/2.0.1 (ScriptedInstallHelpers arrived in 2.0.1 and the configuration-group signature changed in 2.1.0). No settings, data or feature changes.
+
+
+## v1.0.5 (2026-12-30)
+
+- Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
+- Uninstall now removes the plugin's Configuration section once its settings are deleted (a shared section is kept while another plugin still uses it), so no empty section is left behind.

@@ -1,3 +1,4 @@
+<?php if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); } ?>
 <h2 class="title">Job Classifieds</h2>
 <p class="sub">Customers post the job. Local installers reply with questions, availability, and a price to measure. <a href="<?php echo $floorumLink(['view'=>'postjob']); ?>">Post a job</a></p>
 <?php if (empty($floorumData['jobs'])) { ?>

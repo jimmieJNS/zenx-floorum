@@ -1,3 +1,4 @@
+<?php if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); } ?>
 <h2 class="title">Local flooring help, without calling around all day.</h2>
 <p class="sub">Customers find installers near their town, post a job for local pros to answer, and ask questions in the forum. Installers build a profile and pick up work in the areas they serve.</p>
 <form class="search" action="index.php" method="get"><input type="hidden" name="main_page" value="floorum"><input type="hidden" name="view" value="installers">

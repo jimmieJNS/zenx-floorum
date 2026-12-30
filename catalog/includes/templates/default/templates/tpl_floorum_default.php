@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 $floorumNav = ['home'=>'Forum Home','installers'=>'Find an Installer','jobs'=>'Job Classifieds','forum'=>'Forum','postjob'=>'Post a Job','join'=>'Join as Installer','my'=>'My Floorum' . ($floorumUnread > 0 ? ' (' . $floorumUnread . ')' : '')];
 $floorumCssFile = dirname(__DIR__) . '/css/stylesheet_floorum.css';
 $floorumCssUrl = file_exists($floorumCssFile)

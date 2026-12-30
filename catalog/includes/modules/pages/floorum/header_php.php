@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /**
  * zenX Floorum: installer finder / job classifieds / forum inside the
  * store template. Accounts are ordinary store customer accounts.
